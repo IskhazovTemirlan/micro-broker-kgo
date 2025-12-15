@@ -313,8 +313,12 @@ func (pc *consumer) consume() {
 						sp.SetStatus(tracer.SpanStatusError, err.Error())
 					}
 					pc.kopts.Meter.Counter(semconv.SubscribeMessageTotal, "endpoint", record.Topic, "topic", record.Topic, "status", "failure").Inc()
-				} else if pc.opts.AutoAck {
-					pm.ack = true
+				} else {
+					pc.kopts.Meter.Counter(semconv.SubscribeMessageTotal, "endpoint", record.Topic, "topic", record.Topic, "status", "success").Inc()
+
+					if pc.opts.AutoAck {
+						pm.ack = true
+					}
 				}
 
 				te := time.Since(ts)

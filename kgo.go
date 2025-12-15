@@ -302,13 +302,23 @@ func (k *Broker) Connect(ctx context.Context) error {
 			}
 		}
 
+		updateStats()
+
 		for tn, dg := range lag {
-			for gn, gl := range dg {
-				k.opts.Meter.Gauge(semconv.BrokerGroupLag,
-					func() float64 { updateStats(); return gl.l },
+			for gn := range dg {
+				tn := tn
+				gn := gn
+
+				k.opts.Meter.Gauge(
+					semconv.BrokerGroupLag,
+					func() float64 {
+						updateStats()
+						return lag[tn][gn].l
+					},
 					"topic", tn,
 					"group", gn,
-					"partition", gl.p)
+					"partition", lag[tn][gn].p,
+				)
 			}
 		}
 
